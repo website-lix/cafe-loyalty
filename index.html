@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coffea | Varanasi | Durgakund — Loyalty &amp; Rewards</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- QRCode.js for crisp dynamic QR codes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            espresso: {
+              950: '#1A110B',
+              900: '#24170F',
+              800: '#332216',
+              700: '#4A3222',
+              600: '#654530',
+            },
+            cream: {
+              50: '#FBF8F3',
+              100: '#F5EFE6',
+              200: '#E8DDCE',
+              300: '#D6C5AE',
+            },
+            gold: {
+              300: '#E8CB88',
+              400: '#D8B25E',
+              500: '#C59B3E',
+              600: '#A37B28',
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F5EFE6;
+      color: #24170F;
+    }
+
+    /* Scratch card canvas container */
+    .scratch-container {
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      border-radius: 1rem;
+      z-index: 10;
+      transition: opacity 0.45s ease;
+    }
+
+    /* Smooth tab fade-in */
+    .view-panel {
+      animation: fadeIn 0.28s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Gold shimmer gradient */
+    .gold-gradient {
+      background: linear-gradient(135deg, #D8B25E 0%, #F0D99B 45%, #B88D33 100%);
+    }
+
+    /* Print styling for Table Tent */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printableTableTent, #printableTableTent * {
+        visibility: visible;
+      }
+      #printableTableTent {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 360px !important;
+        box-shadow: none !important;
+        border: 2px solid #24170F !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-cream-100 text-espresso-900">
+
+  <!-- Toast Notification Banner (No alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-espresso-900 text-cream-50 px-4 py-3 shadow-2xl border border-gold-500/40 flex items-center gap-3 text-sm font-medium transition-all">
+    <i id="toastIcon" data-lucide="check-circle" class="w-5 h-5 text-gold-400 shrink-0"></i>
+    <span id="toastMessage">Done!</span>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-espresso-950/95 backdrop-blur-md text-cream-50 border-b border-gold-500/20 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Brand Identity -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center shadow-md shrink-0">
+              <i data-lucide="coffee" class="w-5 h-5 text-espresso-950 stroke-[2.2]"></i>
+            </div>
+            <div>
+              <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wide text-cream-50 leading-tight">
+                Coffea <span class="text-gold-400 font-normal">|</span> Varanasi
+              </h1>
+              <p class="text-[11px] uppercase tracking-[0.18em] text-cream-300/80">
+                Durgakund, Varanasi • Loyalty Club
+              </p>
+            </div>
+          </div>
+          <!-- Live Badge (Mobile) -->
+          <span class="md:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live
+          </span>
+        </div>
+
+        <!-- 3 Switchable Tabs -->
+        <nav class="flex items-center gap-1.5 bg-espresso-900/90 p-1 rounded-xl border border-espresso-700/60 overflow-x-auto">
+          <button type="button" onclick="switchTab('customer')" id="tab-customer" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+            <i data-lucide="gift" class="w-4 h-4"></i>
+            <span>Rewards</span>
+          </button>
+          <button type="button" onclick="switchTab('staff')" id="tab-staff" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+            <i data-lucide="receipt" class="w-4 h-4"></i>
+            <span>Billing Counter</span>
+          </button>
+          <button type="button" onclick="switchTab('owner')" id="tab-owner" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+            <i data-lucide="lock" id="ownerTabIcon" class="w-4 h-4"></i>
+            <span>Owner Portal</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ================================================================ -->
+    <!-- VIEW 1: CUSTOMER VIEW (REWARDS & DIGITAL SCRATCH CARD)           -->
+    <!-- ================================================================ -->
+    <section id="view-customer" class="view-panel">
+      <div class="max-w-lg mx-auto">
+        <div class="bg-cream-50 rounded-3xl shadow-2xl border border-cream-300 overflow-hidden">
+          <!-- Hero Header -->
+          <div class="bg-espresso-900 text-cream-50 px-6 py-7 text-center relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-gold-500/10 blur-2xl"></div>
+            <div class="absolute -bottom-12 -left-12 w-36 h-36 rounded-full bg-gold-500/10 blur-2xl"></div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase bg-gold-500/20 text-gold-300 border border-gold-500/30 mb-3">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Table #04 • Instant Reward
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-cream-50 mb-1.5">
+              Sip, Scratch &amp; Save!
+            </h2>
+            <p class="text-sm text-cream-200/80 max-w-xs mx-auto">
+              Welcome to <strong class="text-gold-300">Coffea Durgakund</strong>. Register below to unlock your guaranteed scratch card reward.
+            </p>
+          </div>
+
+          <div class="p-6 sm:p-7">
+            <!-- Step 1: Registration Form -->
+            <form id="customerForm" class="space-y-4">
+              <div>
+                <label for="custName" class="block text-xs font-semibold uppercase tracking-wider text-espresso-700 mb-1.5">Full Name <span class="text-rose-600">*</span></label>
+                <div class="relative">
+                  <i data-lucide="user" class="w-4 h-4 text-espresso-600/60 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="custName" required placeholder="e.g., Ananya Mishra" class="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-cream-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none text-sm transition-all" />
+                </div>
+              </div>
+
+              <div>
+                <label for="custPhone" class="block text-xs font-semibold uppercase tracking-wider text-espresso-700 mb-1.5">WhatsApp / Phone Number <span class="text-rose-600">*</span></label>
+                <div class="relative">
+                  <i data-lucide="phone" class="w-4 h-4 text-espresso-600/60 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input type="tel" id="custPhone" required pattern="[0-9+\s-]{10,15}" placeholder="e.g., 9839012345" class="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-cream-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none text-sm transition-all" />
+                </div>
+              </div>
+
+              <div>
+                <label for="custDob" class="block text-xs font-semibold uppercase tracking-wider text-espresso-700 mb-1.5">Date of Birth <span class="text-espresso-600/60 font-normal normal-case">(Optional — for birthday freebies!)</span></label>
+                <div class="relative">
+                  <i data-lucide="cake" class="w-4 h-4 text-espresso-600/60 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input type="date" id="custDob" class="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-cream-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none text-sm transition-all" />
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-gold-300 font-semibold text-sm shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 mt-2">
+                <i data-lucide="gift" class="w-4 h-4"></i>
+                <span>Unlock My Scratch Card</span>
+              </button>
+              <p class="text-[11px] text-center text-espresso-600/75">
+                By submitting, you join Coffea Varanasi's loyalty club. No spam, just coffee perks.
+              </p>
+            </form>
+
+            <!-- Step 2: Interactive Scratch Card (Hidden until form submit) -->
+            <div id="scratchSection" class="hidden space-y-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs uppercase tracking-wider font-semibold text-gold-600">Scratch &amp; Win</p>
+                  <h3 class="font-serif text-xl font-bold text-espresso-900" id="greetingName">Hey there!</h3>
+                </div>
+                <button type="button" onclick="resetCustomerFlow()" class="text-xs font-medium text-espresso-600 hover:text-espresso-900 underline">
+                  New Customer
+                </button>
+              </div>
+
+              <!-- Scratch Card Box -->
+              <div class="scratch-container rounded-2xl overflow-hidden shadow-inner border-2 border-gold-500/50 bg-espresso-950 h-52 flex items-center justify-center">
+                <!-- Prize Underneath -->
+                <div class="text-center px-6 py-4 select-none">
+                  <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gold-500/20 border border-gold-400/40 mb-2">
+                    <i data-lucide="award" class="w-6 h-6 text-gold-400"></i>
+                  </div>
+                  <p class="text-[11px] uppercase tracking-[0.2em] text-cream-300/80 mb-1">You Won</p>
+                  <h4 id="prizeLabel" class="font-serif text-2xl sm:text-3xl font-bold text-gold-300 leading-tight">
+                    10% OFF
+                  </h4>
+                  <p id="prizeSubtext" class="text-xs text-cream-200/80 mt-1">Valid on your bill today at Durgakund</p>
+                </div>
+                <!-- Gold Foil Overlay Canvas -->
+                <canvas id="scratchCanvas"></canvas>
+              </div>
+
+              <!-- Accessibility Reveal Button -->
+              <div class="flex items-center justify-between gap-3">
+                <p id="scratchHint" class="text-xs text-espresso-600 flex items-center gap-1.5">
+                  <i data-lucide="hand" class="w-4 h-4 text-gold-600"></i> Drag across the gold foil to scratch!
+                </p>
+                <button type="button" id="revealBtn" onclick="revealScratchCard()" class="px-3 py-1.5 rounded-lg bg-gold-500/15 hover:bg-gold-500/25 text-espresso-900 text-xs font-semibold border border-gold-500/40 transition-all shrink-0">
+                  Reveal Reward
+                </button>
+              </div>
+
+              <!-- Coupon Code Box (Shown after reveal) -->
+              <div id="couponRevealBox" class="hidden rounded-2xl bg-cream-100 border-2 border-dashed border-gold-500/60 p-4 text-center space-y-3">
+                <p class="text-[11px] font-semibold uppercase tracking-widest text-espresso-600">Your Unique Coupon Code</p>
+                <div class="flex items-center justify-center gap-2">
+                  <span id="generatedCode" class="font-mono text-2xl font-bold tracking-wider text-espresso-900">COF-4821</span>
+                  <button type="button" onclick="copyCouponCode()" class="p-2 rounded-lg bg-espresso-900 text-gold-300 hover:bg-espresso-800 transition-all" title="Copy Code">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <p class="text-xs text-espresso-700 leading-relaxed">
+                  Show this code at the <strong>billing counter</strong> before paying to claim your reward.
+                </p>
+                <div class="pt-2 border-t border-cream-300 flex flex-col sm:flex-row gap-2 justify-center">
+                  <button type="button" onclick="openGoogleReview()" class="px-4 py-2 rounded-xl bg-white border border-cream-300 text-espresso-900 text-xs font-semibold hover:bg-cream-200/60 transition-all flex items-center justify-center gap-1.5 shadow-sm">
+                    <i data-lucide="star" class="w-3.5 h-3.5 text-amber-500 fill-amber-500"></i> Rate Coffea on Google
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 2: BILLING COUNTER (STAFF VERIFICATION & REDEMPTION)        -->
+    <!-- ================================================================ -->
+    <section id="view-staff" class="view-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Verification Form -->
+        <div class="lg:col-span-7 bg-cream-50 rounded-3xl shadow-xl border border-cream-300 p-6 sm:p-8 space-y-6">
+          <div class="flex items-center gap-3 pb-4 border-b border-cream-200">
+            <div class="w-11 h-11 rounded-2xl bg-espresso-900 text-gold-400 flex items-center justify-center shrink-0">
+              <i data-lucide="scan-line" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-serif text-xl sm:text-2xl font-bold text-espresso-900">Billing Counter POS</h2>
+              <p class="text-xs text-espresso-600">Verify customer coupon codes and apply instant loyalty discounts.</p>
+            </div>
+          </div>
+
+          <form id="verifyForm" class="space-y-5">
+            <div>
+              <label for="staffCouponInput" class="block text-xs font-semibold uppercase tracking-wider text-espresso-700 mb-1.5">Customer Coupon Code</label>
+              <div class="relative">
+                <i data-lucide="ticket" class="w-4 h-4 text-espresso-600/60 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="staffCouponInput" required placeholder="e.g., COF-2041" class="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-cream-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none text-sm font-mono uppercase tracking-wider transition-all" />
+              </div>
+            </div>
+
+            <div>
+              <label for="staffBillInput" class="block text-xs font-semibold uppercase tracking-wider text-espresso-700 mb-1.5">Total Bill Amount (₹)</label>
+              <div class="relative">
+                <i data-lucide="indian-rupee" class="w-4 h-4 text-espresso-600/60 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="number" id="staffBillInput" required min="1" step="0.01" placeholder="e.g., 650" class="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-cream-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none text-sm transition-all" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-gold-300 font-semibold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+              <i data-lucide="calculator" class="w-4 h-4"></i>
+              <span>Verify &amp; Calculate Discount</span>
+            </button>
+          </form>
+
+          <!-- Active Coupons Quick-Select -->
+          <div class="pt-4 border-t border-cream-200">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-espresso-600 mb-2.5">Active Coupons Waiting at Counter</p>
+            <div id="quickFillList" class="flex flex-wrap gap-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Receipt Preview -->
+        <div class="lg:col-span-5 bg-white rounded-3xl shadow-xl border border-cream-300 overflow-hidden">
+          <div class="bg-espresso-950 text-cream-50 px-6 py-4 flex items-center justify-between">
+            <div>
+              <p class="font-serif font-bold text-base">Bill Summary</p>
+              <p class="text-[11px] text-cream-300/75">Coffea • Durgakund, Varanasi</p>
+            </div>
+            <i data-lucide="receipt" class="w-5 h-5 text-gold-400"></i>
+          </div>
+
+          <!-- Empty State -->
+          <div id="receiptPlaceholder" class="p-8 text-center space-y-2">
+            <div class="w-12 h-12 rounded-full bg-cream-100 text-espresso-600 flex items-center justify-center mx-auto">
+              <i data-lucide="file-text" class="w-5 h-5"></i>
+            </div>
+            <p class="text-sm font-semibold text-espresso-900">Ready to Verify</p>
+            <p class="text-xs text-espresso-600">Enter a coupon code and bill amount on the left to calculate the final payable amount.</p>
+          </div>
+
+          <!-- Error State -->
+          <div id="receiptError" class="hidden p-6 m-5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm space-y-1">
+            <div class="flex items-center gap-2 font-bold">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+              <span id="receiptErrorTitle">Invalid Coupon</span>
+            </div>
+            <p id="receiptErrorMsg" class="text-xs text-rose-700"></p>
+          </div>
+
+          <!-- Verified Receipt Details -->
+          <div id="receiptDetails" class="hidden p-6 space-y-4">
+            <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5">
+              <span class="text-xs font-semibold text-emerald-800 flex items-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i> Valid Active Coupon
+              </span>
+              <span id="recCode" class="font-mono text-xs font-bold text-emerald-900">COF-XXXX</span>
+            </div>
+
+            <div class="space-y-2 text-sm border-b border-dashed border-cream-300 pb-4">
+              <div class="flex justify-between">
+                <span class="text-espresso-600">Customer Name</span>
+                <span id="recName" class="font-semibold text-espresso-900">—</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-espresso-600">Phone</span>
+                <span id="recPhone" class="font-medium text-espresso-800">—</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-espresso-600">Reward Applied</span>
+                <span id="recReward" class="font-semibold text-gold-600">—</span>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span class="text-espresso-600">Subtotal Bill</span>
+                <span id="recSubtotal" class="font-medium text-espresso-900">₹0.00</span>
+              </div>
+              <div class="flex justify-between text-emerald-700 font-medium">
+                <span>Loyalty Discount</span>
+                <span id="recDiscount">-₹0.00</span>
+              </div>
+              <div class="flex justify-between text-lg font-bold text-espresso-950 pt-2 border-t border-cream-200">
+                <span>Final Payable</span>
+                <span id="recFinal">₹0.00</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="markPaidAndRedeem()" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-lg transition-all flex items-center justify-center gap-2 mt-2">
+              <i data-lucide="check-check" class="w-4 h-4"></i>
+              <span>Mark Paid &amp; Redeem</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 3: OWNER PORTAL (PASSWORD PROTECTED CRM & QR GENERATOR)     -->
+    <!-- ================================================================ -->
+    <section id="view-owner" class="view-panel hidden space-y-6">
+
+      <!-- Owner Password Login Gate -->
+      <div id="ownerLoginGate" class="max-w-md mx-auto my-8 bg-cream-50 rounded-3xl shadow-2xl border border-cream-300 overflow-hidden">
+        <div class="bg-espresso-950 text-cream-50 px-6 py-7 text-center relative overflow-hidden">
+          <div class="w-12 h-12 rounded-2xl gold-gradient flex items-center justify-center mx-auto mb-3 shadow-md">
+            <i data-lucide="shield-check" class="w-6 h-6 text-espresso-950"></i>
+          </div>
+          <h2 class="font-serif text-2xl font-bold text-cream-50">Owner Portal</h2>
+          <p class="text-xs text-cream-300/80 mt-1">Coffea | Durgakund, Varanasi — Authorized Access Only</p>
+        </div>
+
+        <form id="ownerLoginForm" class="p-6 sm:p-7 space-y-4">
+          <div>
+            <label for="ownerPasswordInput" class="block text-xs font-semibold uppercase tracking-wider text-espresso-700 mb-1.5">Owner Password</label>
+            <div class="relative">
+              <i data-lucide="key-round" class="w-4 h-4 text-espresso-600/60 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="password" id="ownerPasswordInput" required autocomplete="current-password" placeholder="Enter owner password" class="w-full pl-10 pr-11 py-3 rounded-xl bg-white border border-cream-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none text-sm transition-all" />
+              <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-espresso-600 hover:text-espresso-900 p-1" aria-label="Toggle password visibility">
+                <i id="eyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <p id="ownerLoginError" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span>Incorrect password. Please try again.</span>
+          </p>
+
+          <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-gold-300 font-semibold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+            <i data-lucide="unlock" class="w-4 h-4"></i>
+            <span>Unlock Portal</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Unlocked Owner Dashboard Content -->
+      <div id="ownerDashboardContent" class="hidden space-y-6">
+        <!-- Owner Portal Header Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-cream-50 rounded-2xl px-5 py-4 border border-cream-300 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-espresso-900 text-gold-400 flex items-center justify-center shrink-0">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="font-serif text-lg font-bold text-espresso-900">Coffea Management Dashboard</h2>
+              <p class="text-xs text-espresso-600">Durgakund, Varanasi • Live Loyalty &amp; Billing Analytics</p>
+            </div>
+          </div>
+          <button type="button" onclick="lockOwnerPortal()" class="px-3.5 py-2 rounded-xl bg-espresso-900/10 hover:bg-rose-50 text-espresso-900 hover:text-rose-700 border border-cream-300 hover:border-rose-200 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 self-start sm:self-auto">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Lock / Sign Out</span>
+          </button>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-cream-50 rounded-2xl p-5 border border-cream-300 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-espresso-600">Total Customers</span>
+              <i data-lucide="users" class="w-4 h-4 text-gold-600"></i>
+            </div>
+            <p id="kpiTotal" class="font-serif text-3xl font-bold text-espresso-900">0</p>
+            <p class="text-[11px] text-espresso-600/80 mt-1">Registered via QR scan</p>
+          </div>
+
+          <div class="bg-cream-50 rounded-2xl p-5 border border-cream-300 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-espresso-600">Active Coupons</span>
+              <i data-lucide="ticket" class="w-4 h-4 text-amber-600"></i>
+            </div>
+            <p id="kpiActive" class="font-serif text-3xl font-bold text-amber-700">0</p>
+            <p class="text-[11px] text-espresso-600/80 mt-1">Ready to be redeemed</p>
+          </div>
+
+          <div class="bg-cream-50 rounded-2xl p-5 border border-cream-300 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-espresso-600">Redeemed Coupons</span>
+              <i data-lucide="badge-check" class="w-4 h-4 text-emerald-600"></i>
+            </div>
+            <p id="kpiRedeemed" class="font-serif text-3xl font-bold text-emerald-700">0</p>
+            <p class="text-[11px] text-espresso-600/80 mt-1">Completed counter visits</p>
+          </div>
+
+          <div class="bg-espresso-900 text-cream-50 rounded-2xl p-5 border border-gold-500/30 shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gold-300">Revenue Generated</span>
+              <i data-lucide="indian-rupee" class="w-4 h-4 text-gold-400"></i>
+            </div>
+            <p id="kpiRevenue" class="font-serif text-3xl font-bold text-cream-50">₹0</p>
+            <p id="kpiSaved" class="text-[11px] text-cream-300/80 mt-1">₹0 discounts given</p>
+          </div>
+        </div>
+
+        <!-- QR Generator & CRM Table Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- Printable Table Tent QR Panel -->
+          <div class="xl:col-span-4 bg-cream-50 rounded-3xl border border-cream-300 shadow-lg p-6 flex flex-col items-center text-center">
+            <div id="printableTableTent" class="w-full max-w-[300px] bg-white rounded-2xl border-2 border-espresso-900 p-5 shadow-inner flex flex-col items-center">
+              <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-gold-600 mb-1">Coffea • Varanasi</p>
+              <h3 class="font-serif text-xl font-bold text-espresso-900 leading-tight">Scan to Win an<br/>Instant Coffee Reward</h3>
+              <p class="text-[11px] text-espresso-600 mt-1 mb-4">Durgakund, Bhelupur</p>
+              <div id="qrcode" class="p-3 bg-white rounded-xl border border-cream-300 shadow-sm mb-3"></div>
+              <p class="text-[11px] font-semibold text-espresso-800">Scratch Card • Freebies • 10% OFF</p>
+            </div>
+
+            <button type="button" onclick="window.print()" class="mt-5 w-full py-3 px-4 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-gold-300 text-sm font-semibold shadow-md transition-all flex items-center justify-center gap-2">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Print Table Tent</span>
+            </button>
+          </div>
+
+          <!-- Searchable Customer CRM Table -->
+          <div class="xl:col-span-8 bg-cream-50 rounded-3xl border border-cream-300 shadow-lg overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-cream-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h3 class="font-serif text-xl font-bold text-espresso-900">Customer CRM Database</h3>
+                <p class="text-xs text-espresso-600">Synced live with browser storage. Ready for Google Sheets export.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="crmStatusFilter" onchange="renderCRM()" class="px-3 py-2 rounded-xl bg-white border border-cream-300 focus:border-gold-500 outline-none text-xs font-medium text-espresso-800">
+                  <option value="ALL">All Status</option>
+                  <option value="Active">Active</option>
+                  <option value="Redeemed">Redeemed</option>
+                </select>
+                <div class="relative">
+                  <i data-lucide="search" class="w-4 h-4 text-espresso-600/60 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="crmSearch" oninput="renderCRM()" placeholder="Search name, phone, code..." class="pl-9 pr-3 py-2 rounded-xl bg-white border border-cream-300 focus:border-gold-500 outline-none text-xs w-44 sm:w-52" />
+                </div>
+                <button type="button" onclick="exportCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-all flex items-center gap-1.5 shadow-sm">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Export CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-cream-200/70 text-[11px] uppercase tracking-wider text-espresso-700">
+                    <th class="px-4 py-3 font-semibold">Name</th>
+                    <th class="px-4 py-3 font-semibold">Phone</th>
+                    <th class="px-4 py-3 font-semibold">DOB</th>
+                    <th class="px-4 py-3 font-semibold">Coupon Code</th>
+                    <th class="px-4 py-3 font-semibold">Discount</th>
+                    <th class="px-4 py-3 font-semibold">Status</th>
+                    <th class="px-4 py-3 font-semibold text-right">Bill Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="crmTableBody" class="divide-y divide-cream-200 text-xs sm:text-sm bg-white">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+            <div id="crmEmpty" class="hidden p-8 text-center text-sm text-espresso-600">
+              No matching customer records found.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="bg-espresso-950 text-cream-300/70 text-center py-4 px-4 text-xs border-t border-gold-500/15 mt-8">
+    &copy; 2026 <strong class="text-gold-300">Coffea | Varanasi | Durgakund</strong> • Loyalty &amp; Rewards Club
+  </footer>
+
+  <!-- Google Review Modal (No alert()) -->
+  <div id="reviewModal" class="fixed inset-0 z-50 hidden bg-espresso-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cream-50 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-gold-500/40 space-y-4">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center mx-auto">
+        <i data-lucide="star" class="w-6 h-6 fill-amber-500"></i>
+      </div>
+      <h3 class="font-serif text-xl font-bold text-espresso-900">Loved your coffee?</h3>
+      <p class="text-xs text-espresso-700 leading-relaxed">
+        Help fellow coffee lovers in Varanasi discover <strong>Coffea Durgakund</strong>! Leave a quick 5-star review on Google.
+      </p>
+      <div class="flex flex-col gap-2 pt-1">
+        <a href="https://www.google.com/search?q=Coffea+Varanasi+Durgakund" target="_blank" rel="noopener noreferrer" onclick="closeReviewModal()" class="w-full py-2.5 rounded-xl bg-espresso-900 text-gold-300 text-xs font-semibold hover:bg-espresso-800 transition-all">
+          Open Google Reviews
+        </a>
+        <button type="button" onclick="closeReviewModal()" class="w-full py-2 rounded-xl text-xs font-medium text-espresso-600 hover:bg-cream-200 transition-all">
+          Maybe Later
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    const STORAGE_KEY = 'coffea_varanasi_crm_v1';
+    const OWNER_PASS = 'coffea2026';
+    const OWNER_SESSION_KEY = 'coffea_owner_unlocked';
+
+    // Reward pool for the Scratch Card
+    const REWARDS = [
+      { label: '5% OFF', subtext: 'Valid on your total café bill today', type: 'percent', value: 5 },
+      { label: '10% OFF', subtext: 'Valid on your total café bill today', type: 'percent', value: 10 },
+      { label: '15% OFF', subtext: 'Valid on orders above ₹499 today', type: 'percent', value: 15 },
+      { label: 'Free Cold Coffee', subtext: 'Complimentary Classic Cold Coffee on orders above ₹499', type: 'flat', value: 140 },
+    ];
+
+    // Initial seed records for Varanasi café
+    const SEED_RECORDS = [
+      {
+        id: 'seed-1',
+        name: 'Aarav Tiwari',
+        phone: '9839120451',
+        dob: '1999-04-14',
+        code: 'COF-2041',
+        reward: REWARDS[1],
+        status: 'Active',
+        billAmount: 0,
+        discountAmount: 0,
+        createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+        redeemedAt: null,
+      },
+      {
+        id: 'seed-2',
+        name: 'Priya Singh',
+        phone: '9415208763',
+        dob: '2001-08-22',
+        code: 'COF-3189',
+        reward: REWARDS[2],
+        status: 'Redeemed',
+        billAmount: 840,
+        discountAmount: 126,
+        createdAt: new Date(Date.now() - 86400000 * 1.5).toISOString(),
+        redeemedAt: new Date(Date.now() - 86400000 * 1.2).toISOString(),
+      },
+      {
+        id: 'seed-3',
+        name: 'Rohan Pandey',
+        phone: '9935412908',
+        dob: '',
+        code: 'COF-5512',
+        reward: REWARDS[3],
+        status: 'Redeemed',
+        billAmount: 620,
+        discountAmount: 140,
+        createdAt: new Date(Date.now() - 86400000).toISOString(),
+        redeemedAt: new Date(Date.now() - 43200000).toISOString(),
+      },
+      {
+        id: 'seed-4',
+        name: 'Neha Verma',
+        phone: '8765432190',
+        dob: '1998-11-05',
+        code: 'COF-7840',
+        reward: REWARDS[0],
+        status: 'Active',
+        billAmount: 0,
+        discountAmount: 0,
+        createdAt: new Date(Date.now() - 7200000).toISOString(),
+        redeemedAt: null,
+      },
+    ];
+
+    // Runtime state
+    let currentCustomerRecord = null;
+    let isScratchRevealed = false;
+    let verifiedRecordCode = null;
+    let verifiedBill = 0;
+    let verifiedDiscount = 0;
+    let qrGenerated = false;
+    let toastTimer = null;
+
+    // =========================================================================
+    // STORAGE HELPERS
+    // =========================================================================
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_RECORDS));
+          return [...SEED_RECORDS];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...SEED_RECORDS];
+      } catch (err) {
+        return [...SEED_RECORDS];
+      }
+    }
+
+    function saveRecords(records) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (err) {
+        showToast('Could not save to browser storage.', true);
+      }
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATION (NO alert())
+    // =========================================================================
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastMsg.textContent = message;
+      toastIcon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle');
+      toastIcon.className = isError
+        ? 'w-5 h-5 text-rose-400 shrink-0'
+        : 'w-5 h-5 text-gold-400 shrink-0';
+
+      toast.classList.remove('hidden');
+      lucide.createIcons();
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tab) {
+      ['customer', 'staff', 'owner'].forEach((t) => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const btnEl = document.getElementById(`tab-${t}`);
+        const isActive = t === tab;
+
+        if (viewEl) viewEl.classList.toggle('hidden', !isActive);
+        if (btnEl) {
+          if (isActive) {
+            btnEl.classList.add('bg-gold-500', 'text-espresso-950', 'font-semibold', 'shadow-sm');
+            btnEl.classList.remove('text-cream-200', 'hover:text-white', 'hover:bg-espresso-800');
+          } else {
+            btnEl.classList.remove('bg-gold-500', 'text-espresso-950', 'font-semibold', 'shadow-sm');
+            btnEl.classList.add('text-cream-200', 'hover:text-white', 'hover:bg-espresso-800');
+          }
+        }
+      });
+
+      if (tab === 'staff') renderQuickFillCoupons();
+      if (tab === 'owner') updateOwnerPortalView();
+    }
+
+    // =========================================================================
+    // OWNER PORTAL AUTHENTICATION
+    // =========================================================================
+    function isOwnerUnlocked() {
+      try {
+        return sessionStorage.getItem(OWNER_SESSION_KEY) === 'true';
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function updateOwnerPortalView() {
+      const unlocked = isOwnerUnlocked();
+      document.getElementById('ownerLoginGate').classList.toggle('hidden', unlocked);
+      document.getElementById('ownerDashboardContent').classList.toggle('hidden', !unlocked);
+
+      const icon = document.getElementById('ownerTabIcon');
+      if (icon) {
+        icon.setAttribute('data-lucide', unlocked ? 'layout-dashboard' : 'lock');
+        lucide.createIcons();
+      }
+
+      if (unlocked) {
+        renderCRM();
+        if (!qrGenerated) generateQR();
+      } else {
+        document.getElementById('ownerLoginError').classList.add('hidden');
+        document.getElementById('ownerPasswordInput').value = '';
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('ownerPasswordInput');
+      const eyeIcon = document.getElementById('eyeIcon');
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      eyeIcon.setAttribute('data-lucide', isPassword ? 'eye-off' : 'eye');
+      lucide.createIcons();
+    }
+
+    function lockOwnerPortal() {
+      try {
+        sessionStorage.removeItem(OWNER_SESSION_KEY);
+      } catch (err) {}
+      updateOwnerPortalView();
+      showToast('Owner Portal locked.');
+    }
+
+    // =========================================================================
+    // CUSTOMER REGISTRATION & INTERACTIVE SCRATCH CARD
+    // =========================================================================
+    function generateUniqueCode(existing) {
+      let code;
+      do {
+        const num = Math.floor(1000 + Math.random() * 9000);
+        code = `COF-${num}`;
+      } while (existing.some((r) => r.code === code));
+      return code;
+    }
+
+    function initScratchCanvas() {
+      const canvas = document.getElementById('scratchCanvas');
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.parentElement.getBoundingClientRect();
+
+      canvas.width = Math.max(rect.width, 280);
+      canvas.height = Math.max(rect.height, 200);
+      canvas.style.opacity = '1';
+      canvas.style.pointerEvents = 'auto';
+      isScratchRevealed = false;
+
+      // Paint rich gold foil gradient
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#C59B3E');
+      grad.addColorStop(0.35, '#F0D99B');
+      grad.addColorStop(0.65, '#D8B25E');
+      grad.addColorStop(1, '#A37B28');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Add subtle sparkle dots on foil
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      for (let i = 0; i < 45; i++) {
+        const rx = Math.random() * canvas.width;
+        const ry = Math.random() * canvas.height;
+        ctx.beginPath();
+        ctx.arc(rx, ry, Math.random() * 2 + 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Overlay text on foil
+      ctx.fillStyle = '#24170F';
+      ctx.font = '700 18px "Playfair Display", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SCRATCH HERE', canvas.width / 2, canvas.height / 2 - 10);
+
+      ctx.font = '500 12px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(36, 23, 15, 0.78)';
+      ctx.fillText('Coffea • Durgakund Reward', canvas.width / 2, canvas.height / 2 + 16);
+
+      // Scratch interaction state
+      let isDrawing = false;
+      let moveCount = 0;
+
+      function getPos(e) {
+        const bounds = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((clientX - bounds.left) / bounds.width) * canvas.width,
+          y: ((clientY - bounds.top) / bounds.height) * canvas.height,
+        };
+      }
+
+      function scratchAt(pos) {
+        if (isScratchRevealed) return;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        moveCount++;
+        if (moveCount % 12 === 0) {
+          checkScratchProgress(canvas, ctx);
+        }
+      }
+
+      canvas.onmousedown = (e) => {
+        isDrawing = true;
+        scratchAt(getPos(e));
+      };
+      canvas.onmousemove = (e) => {
+        if (!isDrawing) return;
+        scratchAt(getPos(e));
+      };
+      window.onmouseup = () => {
+        isDrawing = false;
+      };
+
+      canvas.ontouchstart = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        scratchAt(getPos(e));
+      };
+      canvas.ontouchmove = (e) => {
+        e.preventDefault();
+        if (!isDrawing) return;
+        scratchAt(getPos(e));
+      };
+      canvas.ontouchend = () => {
+        isDrawing = false;
+      };
+    }
+
+    function checkScratchProgress(canvas, ctx) {
+      try {
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cleared = 0;
+        const step = 16; // sample every 4th pixel for speed
+        let total = 0;
+        for (let i = 3; i < imageData.length; i += step) {
+          total++;
+          if (imageData[i] < 128) cleared++;
+        }
+        if (total > 0 && cleared / total > 0.35) {
+          revealScratchCard();
+        }
+      } catch (err) {
+        // Fallback silently
+      }
+    }
+
+    function revealScratchCard() {
+      if (isScratchRevealed) return;
+      isScratchRevealed = true;
+      const canvas = document.getElementById('scratchCanvas');
+      canvas.style.opacity = '0';
+      canvas.style.pointerEvents = 'none';
+
+      document.getElementById('scratchHint').innerHTML =
+        '<i data-lucide="party-popper" class="w-4 h-4 text-emerald-600"></i> Reward unlocked!';
+      document.getElementById('revealBtn').classList.add('hidden');
+      document.getElementById('couponRevealBox').classList.remove('hidden');
+      lucide.createIcons();
+      showToast('Congratulations! Your coupon is ready.');
+    }
+
+    function resetCustomerFlow() {
+      document.getElementById('customerForm').reset();
+      document.getElementById('customerForm').classList.remove('hidden');
+      document.getElementById('scratchSection').classList.add('hidden');
+      document.getElementById('couponRevealBox').classList.add('hidden');
+      document.getElementById('revealBtn').classList.remove('hidden');
+      document.getElementById('scratchHint').innerHTML =
+        '<i data-lucide="hand" class="w-4 h-4 text-gold-600"></i> Drag across the gold foil to scratch!';
+      currentCustomerRecord = null;
+      isScratchRevealed = false;
+      lucide.createIcons();
+    }
+
+    function copyCouponCode() {
+      const code = document.getElementById('generatedCode').textContent.trim();
+      const tempInput = document.createElement('textarea');
+      tempInput.value = code;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Coupon ${code} copied to clipboard!`);
+      } catch (err) {
+        showToast('Unable to copy automatically. Please note down the code.', true);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function openGoogleReview() {
+      document.getElementById('reviewModal').classList.remove('hidden');
+    }
+
+    function closeReviewModal() {
+      document.getElementById('reviewModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // BILLING COUNTER (STAFF VERIFICATION & REDEMPTION)
+    // =========================================================================
+    function renderQuickFillCoupons() {
+      const records = loadRecords().filter((r) => r.status === 'Active');
+      const container = document.getElementById('quickFillList');
+
+      if (!records.length) {
+        container.innerHTML =
+          '<span class="text-xs text-espresso-600/75">No active coupons waiting right now.</span>';
+        return;
+      }
+
+      container.innerHTML = records
+        .slice(0, 8)
+        .map(
+          (r) => `
+          <button type="button" onclick="quickFillCoupon('${r.code}')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-gold-500/15 border border-cream-300 hover:border-gold-500 text-xs font-mono font-semibold text-espresso-900 transition-all flex items-center gap-1.5 shadow-sm">
+            <span>${r.code}</span>
+            <span class="text-[10px] font-sans font-normal text-espresso-600">(${escapeHtml(r.name.split(' ')[0])})</span>
+          </button>`
+        )
+        .join('');
+    }
+
+    function quickFillCoupon(code) {
+      document.getElementById('staffCouponInput').value = code;
+      const billInput = document.getElementById('staffBillInput');
+      if (!billInput.value) billInput.value = '650';
+      billInput.focus();
+    }
+
+    function markPaidAndRedeem() {
+      if (!verifiedRecordCode) return;
+      const records = loadRecords();
+      const idx = records.findIndex((r) => r.code.toUpperCase() === verifiedRecordCode.toUpperCase());
+      if (idx === -1) return;
+
+      records[idx].status = 'Redeemed';
+      records[idx].billAmount = verifiedBill;
+      records[idx].discountAmount = verifiedDiscount;
+      records[idx].redeemedAt = new Date().toISOString();
+      saveRecords(records);
+
+      showToast(`Coupon ${records[idx].code} redeemed! Final bill ₹${(verifiedBill - verifiedDiscount).toFixed(2)} recorded.`);
+
+      verifiedRecordCode = null;
+      verifiedBill = 0;
+      verifiedDiscount = 0;
+
+      document.getElementById('verifyForm').reset();
+      document.getElementById('receiptDetails').classList.add('hidden');
+      document.getElementById('receiptPlaceholder').classList.remove('hidden');
+      renderQuickFillCoupons();
+    }
+
+    // =========================================================================
+    // OWNER PORTAL (CRM TABLE, KPIs, QR CODE & CSV EXPORT)
+    // =========================================================================
+    function generateQR() {
+      const container = document.getElementById('qrcode');
+      container.innerHTML = '';
+      const targetUrl = window.location.href.startsWith('http')
+        ? window.location.href
+        : 'https://coffea-varanasi.example.com/rewards';
+
+      try {
+        new QRCode(container, {
+          text: targetUrl,
+          width: 170,
+          height: 170,
+          colorDark: '#24170F',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.H,
+        });
+        qrGenerated = true;
+      } catch (err) {
+        container.innerHTML = '<p class="text-xs text-espresso-600">QR unavailable offline</p>';
+      }
+    }
+
+    function renderCRM() {
+      const records = loadRecords();
+      const query = (document.getElementById('crmSearch').value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('crmStatusFilter').value;
+
+      // KPIs
+      const total = records.length;
+      const active = records.filter((r) => r.status === 'Active').length;
+      const redeemed = records.filter((r) => r.status === 'Redeemed').length;
+      const revenue = records.reduce((sum, r) => sum + Math.max(0, (r.billAmount || 0) - (r.discountAmount || 0)), 0);
+      const totalSaved = records.reduce((sum, r) => sum + (r.discountAmount || 0), 0);
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiActive').textContent = active;
+      document.getElementById('kpiRedeemed').textContent = redeemed;
+      document.getElementById('kpiRevenue').textContent = `₹${Math.round(revenue).toLocaleString('en-IN')}`;
+      document.getElementById('kpiSaved').textContent = `₹${Math.round(totalSaved).toLocaleString('en-IN')} discounts given`;
+
+      // Filter
+      const filtered = records.filter((r) => {
+        const matchesStatus = statusFilter === 'ALL' || r.status === statusFilter;
+        const matchesQuery =
+          r.name.toLowerCase().includes(query) ||
+          r.phone.toLowerCase().includes(query) ||
+          r.code.toLowerCase().includes(query) ||
+          r.status.toLowerCase().includes(query);
+        return matchesStatus && matchesQuery;
+      });
+
+      const tbody = document.getElementById('crmTableBody');
+      const emptyEl = document.getElementById('crmEmpty');
+
+      if (!filtered.length) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = filtered
+        .map((r) => {
+          const badgeClass =
+            r.status === 'Redeemed'
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              : 'bg-amber-50 text-amber-700 border-amber-200';
+          const netBill = r.status === 'Redeemed' ? `₹${Math.round(r.billAmount - r.discountAmount).toLocaleString('en-IN')}` : '—';
+          return `
+            <tr class="hover:bg-cream-50/70 transition-colors">
+              <td class="px-4 py-3 font-semibold text-espresso-900 whitespace-nowrap">${escapeHtml(r.name)}</td>
+              <td class="px-4 py-3 text-espresso-700 whitespace-nowrap">${escapeHtml(r.phone)}</td>
+              <td class="px-4 py-3 text-espresso-600 whitespace-nowrap">${r.dob ? escapeHtml(r.dob) : '—'}</td>
+              <td class="px-4 py-3 font-mono font-bold text-espresso-900 whitespace-nowrap">${escapeHtml(r.code)}</td>
+              <td class="px-4 py-3 text-gold-600 font-medium whitespace-nowrap">${escapeHtml(r.reward ? r.reward.label : '—')}</td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">
+                  ${escapeHtml(r.status)}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right font-semibold text-espresso-900 whitespace-nowrap">${netBill}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function exportCSV() {
+      const records = loadRecords();
+      const headers = ['Name', 'Phone', 'DOB', 'Coupon Code', 'Reward', 'Status', 'Subtotal (INR)', 'Discount (INR)', 'Net Bill (INR)', 'Created At', 'Redeemed At'];
+      const rows = records.map((r) => [
+        r.name,
+        r.phone,
+        r.dob || '',
+        r.code,
+        r.reward ? r.reward.label : '',
+        r.status,
+        r.billAmount || 0,
+        r.discountAmount || 0,
+        Math.max(0, (r.billAmount || 0) - (r.discountAmount || 0)),
+        r.createdAt || '',
+        r.redeemedAt || '',
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `coffea-varanasi-crm-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CRM exported as CSV!');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // 1. Customer Registration Submit
+      document.getElementById('customerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('custName').value.trim();
+        const phone = document.getElementById('custPhone').value.trim();
+        const dob = document.getElementById('custDob').value;
+
+        if (!name || !phone) {
+          showToast('Please enter your name and phone number.', true);
+          return;
+        }
+
+        const records = loadRecords();
+        const reward = REWARDS[Math.floor(Math.random() * REWARDS.length)];
+        const code = generateUniqueCode(records);
+
+        const newRecord = {
+          id: `cust-${Date.now()}`,
+          name,
+          phone,
+          dob,
+          code,
+          reward,
+          status: 'Active',
+          billAmount: 0,
+          discountAmount: 0,
+          createdAt: new Date().toISOString(),
+          redeemedAt: null,
+        };
+
+        records.unshift(newRecord);
+        saveRecords(records);
+        currentCustomerRecord = newRecord;
+
+        // Populate Scratch Card UI
+        document.getElementById('greetingName').textContent = `Hi ${name.split(' ')[0]}!`;
+        document.getElementById('prizeLabel').textContent = reward.label;
+        document.getElementById('prizeSubtext').textContent = reward.subtext;
+        document.getElementById('generatedCode').textContent = code;
+
+        document.getElementById('customerForm').classList.add('hidden');
+        document.getElementById('scratchSection').classList.remove('hidden');
+
+        // Initialize canvas after container becomes visible
+        requestAnimationFrame(() => initScratchCanvas());
+      });
+
+      // 2. Staff Billing Verification Submit
+      document.getElementById('verifyForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('staffCouponInput').value.trim().toUpperCase();
+        const bill = parseFloat(document.getElementById('staffBillInput').value);
+
+        const placeholderEl = document.getElementById('receiptPlaceholder');
+        const errEl = document.getElementById('receiptError');
+        const detailsEl = document.getElementById('receiptDetails');
+
+        placeholderEl.classList.add('hidden');
+        errEl.classList.add('hidden');
+        detailsEl.classList.add('hidden');
+
+        if (!code || isNaN(bill) || bill <= 0) {
+          errEl.classList.remove('hidden');
+          document.getElementById('receiptErrorTitle').textContent = 'Invalid Input';
+          document.getElementById('receiptErrorMsg').textContent = 'Please enter a valid coupon code and bill amount greater than ₹0.';
+          return;
+        }
+
+        const records = loadRecords();
+        const record = records.find((r) => r.code.toUpperCase() === code);
+
+        if (!record) {
+          errEl.classList.remove('hidden');
+          document.getElementById('receiptErrorTitle').textContent = 'Coupon Not Found';
+          document.getElementById('receiptErrorMsg').textContent = `No coupon matching "${code}" exists in Coffea's loyalty records.`;
+          return;
+        }
+
+        if (record.status === 'Redeemed') {
+          errEl.classList.remove('hidden');
+          document.getElementById('receiptErrorTitle').textContent = 'Already Redeemed';
+          const redeemedTime = record.redeemedAt
+            ? ` on ${new Date(record.redeemedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`
+            : '';
+          document.getElementById('receiptErrorMsg').textContent = `This coupon (${code}) was already redeemed by ${record.name}${redeemedTime} and cannot be reused.`;
+          return;
+        }
+
+        // Calculate discount
+        let discount = 0;
+        if (record.reward.type === 'percent') {
+          discount = (bill * record.reward.value) / 100;
+        } else {
+          discount = Math.min(bill, record.reward.value);
+        }
+        const finalPayable = Math.max(0, bill - discount);
+
+        verifiedRecordCode = record.code;
+        verifiedBill = bill;
+        verifiedDiscount = discount;
+
+        document.getElementById('recCode').textContent = record.code;
+        document.getElementById('recName').textContent = record.name;
+        document.getElementById('recPhone').textContent = record.phone;
+        document.getElementById('recReward').textContent = record.reward.label;
+        document.getElementById('recSubtotal').textContent = `₹${bill.toFixed(2)}`;
+        document.getElementById('recDiscount').textContent = `-₹${discount.toFixed(2)}`;
+        document.getElementById('recFinal').textContent = `₹${finalPayable.toFixed(2)}`;
+
+        detailsEl.classList.remove('hidden');
+        lucide.createIcons();
+      });
+
+      // 3. Owner Portal Password Submit
+      document.getElementById('ownerLoginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('ownerPasswordInput').value;
+        const errEl = document.getElementById('ownerLoginError');
+
+        if (entered === OWNER_PASS) {
+          try {
+            sessionStorage.setItem(OWNER_SESSION_KEY, 'true');
+          } catch (err) {}
+          errEl.classList.add('hidden');
+          updateOwnerPortalView();
+          showToast('Owner Portal unlocked.');
+        } else {
+          errEl.classList.remove('hidden');
+          document.getElementById('ownerPasswordInput').focus();
+        }
+      });
+
+      // Initial render
+      loadRecords();
+      switchTab('customer');
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
