@@ -3,51 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#24170F" />
+  <meta name="description" content="Coffea Durgakund loyalty rewards and instant customer offers." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2324170F'/%3E%3Cpath d='M14 22h32v10a16 16 0 0 1-16 16h-3A16 16 0 0 1 14 32z' fill='%23D8B25E'/%3E%3Cpath d='M46 27h4a7 7 0 0 1 0 14h-7' fill='none' stroke='%23D8B25E' stroke-width='5'/%3E%3C/svg%3E" />
   <title>Coffea | Varanasi | Durgakund — Loyalty &amp; Rewards</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Playfair Display -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- QRCode.js for crisp dynamic QR codes -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            espresso: {
-              950: '#1A110B',
-              900: '#24170F',
-              800: '#332216',
-              700: '#4A3222',
-              600: '#654530',
-            },
-            cream: {
-              50: '#FBF8F3',
-              100: '#F5EFE6',
-              200: '#E8DDCE',
-              300: '#D6C5AE',
-            },
-            gold: {
-              300: '#E8CB88',
-              400: '#D8B25E',
-              500: '#C59B3E',
-              600: '#A37B28',
-            },
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
-          },
-        },
-      },
-    };
-  </script>
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script src="./assets/icons.js" defer></script>
+  <script src="./assets/qrcode.js" defer></script>
 
   <style>
     body {
@@ -201,7 +163,7 @@
                 <label for="custPhone" class="block text-xs font-semibold uppercase tracking-wider text-espresso-700 mb-1.5">WhatsApp / Phone Number <span class="text-rose-600">*</span></label>
                 <div class="relative">
                   <i data-lucide="phone" class="w-4 h-4 text-espresso-600/60 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                  <input type="tel" id="custPhone" required pattern="[0-9+\s-]{10,15}" placeholder="e.g., 9839012345" class="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-cream-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none text-sm transition-all" />
+                  <input type="tel" id="custPhone" required pattern="[0-9+ ()\-]{10,15}" placeholder="e.g., 9839012345" class="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-cream-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none text-sm transition-all" />
                 </div>
               </div>
 
@@ -610,67 +572,14 @@
 
     // Reward pool for the Scratch Card
     const REWARDS = [
-      { label: '5% OFF', subtext: 'Valid on your total café bill today', type: 'percent', value: 5 },
-      { label: '10% OFF', subtext: 'Valid on your total café bill today', type: 'percent', value: 10 },
-      { label: '15% OFF', subtext: 'Valid on orders above ₹499 today', type: 'percent', value: 15 },
-      { label: 'Free Cold Coffee', subtext: 'Complimentary Classic Cold Coffee on orders above ₹499', type: 'flat', value: 140 },
+      { label: '5% OFF', subtext: 'Valid on your total café bill today', type: 'percent', value: 5, minimumBill: 0 },
+      { label: '10% OFF', subtext: 'Valid on your total café bill today', type: 'percent', value: 10, minimumBill: 0 },
+      { label: '15% OFF', subtext: 'Valid on orders above ₹499 today', type: 'percent', value: 15, minimumBill: 499 },
+      { label: 'Free Cold Coffee', subtext: 'Complimentary Classic Cold Coffee on orders above ₹499', type: 'flat', value: 140, minimumBill: 499 },
     ];
 
-    // Initial seed records for Varanasi café
-    const SEED_RECORDS = [
-      {
-        id: 'seed-1',
-        name: 'Aarav Tiwari',
-        phone: '9839120451',
-        dob: '1999-04-14',
-        code: 'COF-2041',
-        reward: REWARDS[1],
-        status: 'Active',
-        billAmount: 0,
-        discountAmount: 0,
-        createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-        redeemedAt: null,
-      },
-      {
-        id: 'seed-2',
-        name: 'Priya Singh',
-        phone: '9415208763',
-        dob: '2001-08-22',
-        code: 'COF-3189',
-        reward: REWARDS[2],
-        status: 'Redeemed',
-        billAmount: 840,
-        discountAmount: 126,
-        createdAt: new Date(Date.now() - 86400000 * 1.5).toISOString(),
-        redeemedAt: new Date(Date.now() - 86400000 * 1.2).toISOString(),
-      },
-      {
-        id: 'seed-3',
-        name: 'Rohan Pandey',
-        phone: '9935412908',
-        dob: '',
-        code: 'COF-5512',
-        reward: REWARDS[3],
-        status: 'Redeemed',
-        billAmount: 620,
-        discountAmount: 140,
-        createdAt: new Date(Date.now() - 86400000).toISOString(),
-        redeemedAt: new Date(Date.now() - 43200000).toISOString(),
-      },
-      {
-        id: 'seed-4',
-        name: 'Neha Verma',
-        phone: '8765432190',
-        dob: '1998-11-05',
-        code: 'COF-7840',
-        reward: REWARDS[0],
-        status: 'Active',
-        billAmount: 0,
-        discountAmount: 0,
-        createdAt: new Date(Date.now() - 7200000).toISOString(),
-        redeemedAt: null,
-      },
-    ];
+    // The app starts with a clean CRM. It creates real records only after customer registration.
+    const SEED_RECORDS = [];
 
     // Runtime state
     let currentCustomerRecord = null;
@@ -1048,14 +957,27 @@
         : 'https://coffea-varanasi.example.com/rewards';
 
       try {
-        new QRCode(container, {
-          text: targetUrl,
-          width: 170,
-          height: 170,
-          colorDark: '#24170F',
-          colorLight: '#FFFFFF',
-          correctLevel: QRCode.CorrectLevel.H,
-        });
+        const qr = new window.CoffeeQRCode(-1, window.CoffeeQRErrorCorrectLevel.H);
+        qr.addData(targetUrl);
+        qr.make();
+        const canvas = document.createElement('canvas');
+        const moduleCount = qr.getModuleCount();
+        const scale = 6;
+        canvas.width = moduleCount * scale;
+        canvas.height = moduleCount * scale;
+        canvas.style.width = '170px';
+        canvas.style.height = '170px';
+        canvas.setAttribute('aria-label', 'QR code linking to the Coffea loyalty page');
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#24170F';
+        for (let row = 0; row < moduleCount; row++) {
+          for (let col = 0; col < moduleCount; col++) {
+            if (qr.isDark(row, col)) ctx.fillRect(col * scale, row * scale, scale, scale);
+          }
+        }
+        container.appendChild(canvas);
         qrGenerated = true;
       } catch (err) {
         container.innerHTML = '<p class="text-xs text-espresso-600">QR unavailable offline</p>';
@@ -1263,6 +1185,12 @@
 
         // Calculate discount
         let discount = 0;
+        if (record.reward.minimumBill && bill < record.reward.minimumBill) {
+          errEl.classList.remove('hidden');
+          document.getElementById('receiptErrorTitle').textContent = 'Minimum Bill Not Reached';
+          document.getElementById('receiptErrorMsg').textContent = `${record.reward.label} requires a minimum bill of ₹${record.reward.minimumBill}.`;
+          return;
+        }
         if (record.reward.type === 'percent') {
           discount = (bill * record.reward.value) / 100;
         } else {
